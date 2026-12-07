@@ -11,7 +11,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] == 'GET') {
         if (!isset($_GET["id"])) {
             // Récupération des contrôles
-            $exams = Exam::fetch_control_exams();
+            $exams = Exam::fetch_bac_exams();
             
             // Réponse HTTP
             RestResponse::set(200, $exams);
@@ -27,14 +27,14 @@ try {
             }
 
             // Vérification de l'identifiant
-            $exams = Exam::fetch_control_exams();
-            foreach (Exam::fetch_control_exams() as $exam) {
+            $exams = Exam::fetch_bac_exams();
+            foreach (Exam::fetch_bac_exams() as $exam) {
                 if (str_starts_with($subject_id, $exam->id)) {
                     foreach ($exam->subjects as $subject) {
                         if ($subject->id == $subject_id) {
                             if (!$correction || $subject->has_correction) {
                                 header("Content-type:application/pdf");
-                                readfile(Exam::control_subject_pdf_path($exam->id, $subject->id, $correction));
+                                readfile(Exam::bac_subject_pdf_path($exam->id, $subject->id, $correction));
                             } else {
                                 RestResponse::set(404, UserError::new("Subject '$subject_id' does not have a correction"));
                             }
@@ -42,12 +42,12 @@ try {
                         }
                     }
 
-                    RestResponse::set(404, UserError::new("Subject '$subject_id' does not exist for existing exam '$exam->id'"));
+                    RestResponse::set(404, UserError::new("Subject '$subject_id' does not exist for existing bac subject '$exam->id'"));
                     break;
                 }
             }
 
-            RestResponse::set(404, UserError::new("Subject '$subject_id' does not correspond to an existing exam"));
+            RestResponse::set(404, UserError::new("Subject '$subject_id' does not correspond to an existing bac subject"));
         }
         
     } else {
